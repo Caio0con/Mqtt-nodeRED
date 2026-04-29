@@ -1,0 +1,401 @@
+[
+    {
+        "id": "bd59ceda6ff482c8",
+        "type": "tab",
+        "label": "Fluxo 1",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "mqtt_temp",
+        "type": "mqtt in",
+        "z": "bd59ceda6ff482c8",
+        "name": "Recebe temperatura",
+        "topic": "iot/turma2025/temperatura",
+        "qos": "1",
+        "datatype": "auto-detect",
+        "broker": "broker1",
+        "nl": false,
+        "rap": false,
+        "inputs": 0,
+        "x": 250,
+        "y": 160,
+        "wires": [
+            [
+                "json_parse"
+            ]
+        ]
+    },
+    {
+        "id": "json_parse",
+        "type": "json",
+        "z": "bd59ceda6ff482c8",
+        "name": "Parse JSON",
+        "property": "payload",
+        "action": "str",
+        "pretty": false,
+        "x": 490,
+        "y": 160,
+        "wires": [
+            [
+                "func_temp",
+                "func_fan_status"
+            ]
+        ]
+    },
+    {
+        "id": "func_temp",
+        "type": "function",
+        "z": "bd59ceda6ff482c8",
+        "name": "Extrai temperatura",
+        "func": "var data = msg.payload;\n\n// Se ainda for string, faz o parse manual\nif (typeof data === \"string\") {\n    data = JSON.parse(data);\n}\n\nif (data && data.temp !== undefined) {\n    msg.payload = parseFloat(data.temp);\n    return msg;\n}\n\nreturn null;",
+        "outputs": 1,
+        "timeout": "",
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 630,
+        "y": 260,
+        "wires": [
+            [
+                "gauge_temp",
+                "chart_temp"
+            ]
+        ]
+    },
+    {
+        "id": "func_fan_status",
+        "type": "function",
+        "z": "bd59ceda6ff482c8",
+        "name": "Status ventilador (JSON)",
+        "func": "msg.payload = msg.payload.fan ? 'LED LIGADO' : 'LED DESLIGADO';\nreturn msg;",
+        "outputs": 1,
+        "timeout": "",
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 730,
+        "y": 160,
+        "wires": [
+            [
+                "text_fan"
+            ]
+        ]
+    },
+    {
+        "id": "mqtt_vent",
+        "type": "mqtt in",
+        "z": "bd59ceda6ff482c8",
+        "name": "Recebe ventilador",
+        "topic": "iot/turma2025/ventilador",
+        "qos": "1",
+        "datatype": "auto-detect",
+        "broker": "broker1",
+        "nl": false,
+        "rap": false,
+        "inputs": 0,
+        "x": 450,
+        "y": 420,
+        "wires": [
+            [
+                "text_vent_cmd"
+            ]
+        ]
+    },
+    {
+        "id": "mqtt_status",
+        "type": "mqtt in",
+        "z": "bd59ceda6ff482c8",
+        "name": "Status ESP32",
+        "topic": "iot/turma2025/status",
+        "qos": "1",
+        "datatype": "auto-detect",
+        "broker": "broker1",
+        "nl": false,
+        "rap": false,
+        "inputs": 0,
+        "x": 250,
+        "y": 60,
+        "wires": [
+            [
+                "text_status"
+            ]
+        ]
+    },
+    {
+        "id": "btn_led_on",
+        "type": "ui_button",
+        "z": "bd59ceda6ff482c8",
+        "name": "LED ON",
+        "group": "grp_controle",
+        "width": "",
+        "height": "",
+        "passthru": false,
+        "label": "💡 Ligar LED",
+        "tooltip": "",
+        "color": "",
+        "bgcolor": "green",
+        "className": "",
+        "icon": "",
+        "payload": "LED_ON",
+        "payloadType": "str",
+        "topic": "iot/turma2025/comando1",
+        "topicType": "str",
+        "x": 240,
+        "y": 300,
+        "wires": [
+            [
+                "mqtt_out"
+            ]
+        ]
+    },
+    {
+        "id": "btn_led_off",
+        "type": "ui_button",
+        "z": "bd59ceda6ff482c8",
+        "name": "LED OFF",
+        "group": "grp_controle",
+        "width": "",
+        "height": "",
+        "passthru": false,
+        "label": "🔴 Desligar LED",
+        "tooltip": "",
+        "color": "",
+        "bgcolor": "red",
+        "className": "",
+        "icon": "",
+        "payload": "LED_OFF",
+        "payloadType": "str",
+        "topic": "iot/turma2025/comando1",
+        "topicType": "str",
+        "x": 240,
+        "y": 360,
+        "wires": [
+            [
+                "mqtt_out"
+            ]
+        ]
+    },
+    {
+        "id": "mqtt_out",
+        "type": "mqtt out",
+        "z": "bd59ceda6ff482c8",
+        "name": "Envia comando",
+        "topic": "",
+        "qos": "1",
+        "retain": "",
+        "respTopic": "",
+        "contentType": "",
+        "userProps": "",
+        "correl": "",
+        "expiry": "",
+        "broker": "broker1",
+        "x": 440,
+        "y": 320,
+        "wires": []
+    },
+    {
+        "id": "gauge_temp",
+        "type": "ui_gauge",
+        "z": "bd59ceda6ff482c8",
+        "name": "Gauge Temperatura",
+        "group": "grp_temp",
+        "width": "",
+        "height": "",
+        "gtype": "gage",
+        "title": "",
+        "label": "Temperatura",
+        "format": "",
+        "min": 0,
+        "max": "100",
+        "colors": [
+            "#00b500",
+            "#e6e600",
+            "#ca3838"
+        ],
+        "seg1": "",
+        "seg2": "",
+        "diff": false,
+        "className": "",
+        "x": 900,
+        "y": 320,
+        "wires": []
+    },
+    {
+        "id": "chart_temp",
+        "type": "ui_chart",
+        "z": "bd59ceda6ff482c8",
+        "name": "Histórico Temperatura",
+        "group": "grp_temp",
+        "width": "",
+        "height": "",
+        "label": "Temperatura ao longo do tempo",
+        "chartType": "line",
+        "legend": "true",
+        "xformat": "HH:mm:ss",
+        "interpolate": "linear",
+        "nodata": "",
+        "dot": false,
+        "ymin": "0",
+        "ymax": "100",
+        "removeOlder": "5",
+        "removeOlderPoints": "",
+        "removeOlderUnit": "1",
+        "cutout": "",
+        "useOneColor": false,
+        "useUTC": false,
+        "colors": [
+            "#1f77b4",
+            "#aec7e8",
+            "#ff7f0e",
+            "#2ca02c",
+            "#98df8a",
+            "#d62728",
+            "#ff9896",
+            "#9467bd",
+            "#c5b0d5"
+        ],
+        "outputs": 1,
+        "useDifferentColor": false,
+        "className": "",
+        "x": 900,
+        "y": 260,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "text_fan",
+        "type": "ui_text",
+        "z": "bd59ceda6ff482c8",
+        "group": "grp_status",
+        "width": "",
+        "height": "",
+        "name": "Ventilador (JSON)",
+        "label": "Ventilador",
+        "format": "{{msg.payload}}",
+        "layout": "",
+        "className": "",
+        "style": false,
+        "font": "",
+        "fontSize": "",
+        "color": "#000000",
+        "x": 990,
+        "y": 160,
+        "wires": []
+    },
+    {
+        "id": "text_vent_cmd",
+        "type": "ui_text",
+        "z": "bd59ceda6ff482c8",
+        "group": "grp_status",
+        "width": "",
+        "height": "",
+        "name": "Comando ventilador",
+        "label": "Último comando ventilador",
+        "format": "{{msg.payload}}",
+        "layout": "",
+        "className": "",
+        "style": false,
+        "font": "",
+        "fontSize": "",
+        "color": "#000000",
+        "x": 700,
+        "y": 460,
+        "wires": []
+    },
+    {
+        "id": "text_status",
+        "type": "ui_text",
+        "z": "bd59ceda6ff482c8",
+        "group": "grp_status",
+        "width": "",
+        "height": "",
+        "name": "Status ESP32",
+        "label": "ESP32 status",
+        "format": "{{msg.payload}}",
+        "layout": "",
+        "className": "",
+        "style": false,
+        "font": "",
+        "fontSize": "",
+        "color": "#000000",
+        "x": 460,
+        "y": 60,
+        "wires": []
+    },
+    {
+        "id": "broker1",
+        "type": "mqtt-broker",
+        "name": "HiveMQ",
+        "broker": "e681377c59504e5a9ec2a45dc4d28091.s1.eu.hivemq.cloud",
+        "port": "8883",
+        "tls": true,
+        "clientid": "nodered_001",
+        "autoConnect": true,
+        "usetls": true,
+        "protocolVersion": 4,
+        "keepalive": 15,
+        "cleansession": true,
+        "autoUnsubscribe": true,
+        "birthTopic": "",
+        "birthQos": "0",
+        "birthPayload": "",
+        "birthMsg": {},
+        "closeTopic": "",
+        "closePayload": "",
+        "closeMsg": {},
+        "willTopic": "",
+        "willQos": "0",
+        "willPayload": "",
+        "willMsg": {},
+        "userProps": "",
+        "sessionExpiry": ""
+    },
+    {
+        "id": "grp_controle",
+        "type": "ui_group",
+        "name": "Controle LED",
+        "tab": "tab_main",
+        "order": 3,
+        "disp": true,
+        "width": "6"
+    },
+    {
+        "id": "grp_temp",
+        "type": "ui_group",
+        "name": "Temperatura",
+        "tab": "tab_main",
+        "order": 1,
+        "disp": true,
+        "width": "6",
+        "collapse": false,
+        "className": ""
+    },
+    {
+        "id": "grp_status",
+        "type": "ui_group",
+        "name": "Status",
+        "tab": "tab_main",
+        "order": 2,
+        "disp": true,
+        "width": "6"
+    },
+    {
+        "id": "tab_main",
+        "type": "ui_tab",
+        "name": "IoT Dashboard",
+        "icon": "dashboard"
+    },
+    {
+        "id": "fd5d3b27a2df01fc",
+        "type": "global-config",
+        "env": [],
+        "modules": {
+            "node-red-dashboard": "3.6.6"
+        }
+    }
+]
